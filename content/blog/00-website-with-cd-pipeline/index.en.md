@@ -160,7 +160,7 @@ If you're wondering where these **secrets** come from:
   SERVER: ${{ secrets.SERVER }}     # Server IP address
   SV_USER: ${{ secrets.SV_USER }}   # Username on the server
 ```
-![](screenshots/secrets.png)
+![](screenshots/actions-secrets.png)
 
 The answer is GitHub Secrets. You need to add them to your GitHub repository before executing the pipeline. First, go to `your repository -> Settings -> 
 Security -> Secrets and variables -> Actions`, then add the secrets mentioned above. 
