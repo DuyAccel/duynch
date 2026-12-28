@@ -38,6 +38,10 @@ To run this project locally, you need to install [Hugo Extended](https://gohugo.
 
 3. Open your browser and visit `http://localhost:1313`.
 
+### Checks before pushing
+
+`tools/ci-local.sh` runs what the CI workflow runs (Gitleaks, Trivy on the files, the Docker build, Trivy on the image with the same HIGH/CRITICAL gate), then starts the image the way the cluster does (user 10001, read-only root) and crawls the site for broken links and error pages that misbehave. It needs podman or docker and builds the files git would commit, so a file `.gitignore` skips or a stale `public/` cannot hide a failure. `tools/ci-local.sh --ref HEAD` checks a commit exactly as CI checks it out; `--help` lists the steps.
+
 ## CI/CD Pipeline
 
 The deployment process follows a GitOps approach, separated into two repositories:
