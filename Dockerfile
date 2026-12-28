@@ -1,5 +1,5 @@
 # Stage 1: Build the Hugo static site
-FROM ghcr.io/gohugoio/hugo:v0.164.0 as builder
+FROM ghcr.io/gohugoio/hugo:v0.164.0 AS builder
 
 # Switch to root user to prevent permission issues when acquiring build locks
 USER root
@@ -22,14 +22,15 @@ RUN for page in $(grep -oE 'errors/[0-9]{3}\.html' nginx/default.conf | sort -u)
     done
 
 # Stage 2: Serve the site using unprivileged Nginx (Secure by default, non-root)
-FROM ghcr.io/nginx/nginx-unprivileged:1.31.8-trixie-perl
-# Temporarily switch to root to patch the vulnerable package
+# alpine-slim: nginx and about 20 packages, nothing a static site does not use
+# (the Debian -perl variant carried perl, njs and ~150 packages, and with them
+# hundreds of known CVEs).
+FROM ghcr.io/nginx/nginx-unprivileged:1.31.11-alpine-slim
+# Temporarily switch to root to apply the security fixes published since the
+# base image was built; CI's Trivy scan fails on any fixed HIGH/CRITICAL CVE.
 USER root
 
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends --only-upgrade libbrotli1 \
-    && dpkg-query -W -f='${Version}\n' libbrotli1 \
-    && rm -rf /var/lib/apt/lists/* \
+RUN apk upgrade --no-cache \
     && rm -f /usr/share/nginx/html/50x.html
 
 # Server config: error pages, relative redirects (nginx/default.conf)
