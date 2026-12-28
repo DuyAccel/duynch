@@ -1,0 +1,19 @@
+{{- /* One row of a post index: date, title, summary.
+       Context: dict "page" PAGE "level" 2|3 (heading level of the title). */ -}}
+{{- $level := .level | default 3 }}
+{{- with .page }}
+{{- $count := 0 }}
+{{- if .IsSection }}{{ $count = len .RegularPages }}{{ end }}
+<li class="entry">
+  <time class="entry-date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format (i18n "date_short") }}</time>
+  <div class="entry-body">
+    <h{{ $level }} class="entry-title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h{{ $level }}>
+    {{- with .Summary }}
+    <p class="entry-summary">{{ . | plainify | htmlUnescape | strings.TrimSpace | truncate 200 }}</p>
+    {{- end }}
+    {{- if .IsSection }}
+    <p class="entry-note">{{ i18n "series_count" $count }}</p>
+    {{- end }}
+  </div>
+</li>
+{{- end }}

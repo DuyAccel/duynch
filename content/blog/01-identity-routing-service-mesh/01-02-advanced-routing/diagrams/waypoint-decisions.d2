@@ -1,0 +1,32 @@
+# Part 3: the order in which the waypoint's filters judge a request for
+# demo-app-stable: jwt_authn (RequestAuthentication), rbac (ALLOW), router.
+vars: {
+  d2-config: {
+    title: "Decisions inside the waypoint"
+    description: "A request without a token passes RequestAuthentication but is refused with 403 by the ALLOW policy; an invalid token gets 401; a valid token has its claim copied to a header, passes the ALLOW policy and is routed to canary when the header equals true, otherwise to stable."
+  }
+}
+
+direction: down
+
+req: "request for demo-app-stable\narrives at the waypoint" {class: mesh}
+has_token: "Bearer JWT\npresent?" {class: decision}
+valid: "issuer, signature\nand expiry valid?" {class: decision}
+r401: "401\nJwt verification fails" {class: danger}
+copy: "copy claim early_access →\nx-jwt-claims-early-access\n(only if the claim exists)" {class: mesh}
+principal: "ALLOW policy: request principal\nfrom realm demo-app?" {class: decision}
+r403: "403\nRBAC: access denied" {class: danger}
+match: "x-jwt-claims-early-access\n== \"true\"?" {class: decision}
+canary: "demo-app-canary" {class: [canary; focal]}
+stable: "demo-app-stable" {class: stable}
+
+req -> has_token {class: flow}
+has_token -> valid: "yes" {class: flow}
+has_token -> principal: "no · RequestAuthentication\nlets it through" {class: reply}
+valid -> r401: "no" {class: deny}
+valid -> copy: "yes" {class: flow}
+copy -> principal {class: flow}
+principal -> r403: "no" {class: deny}
+principal -> match: "yes" {class: flow}
+match -> canary: "yes" {class: hot}
+match -> stable: "no" {class: ok}

@@ -1,78 +1,109 @@
 {{ define "main" }}
-<div class="hero">
-  <div class="hero-content">
-    <h1 class="gradient-text">{{ .Site.Params.author }}</h1>
-    <h2 class="subtitle">{{ .Site.Title }}</h2>
-    <div class="hero-description">
-      {{ .Content }}
-    </div>
+{{- $name := split site.Params.author " " }}
+{{- $half := div (add (len $name) 1) 2 }}
+<section class="hero" aria-labelledby="hero-name">
+  <div class="hero-text">
+    <h1 class="hero-name" id="hero-name">
+      <span class="hero-line">{{ delimit (first $half $name) " " }}</span>
+      <span class="hero-line">{{ delimit (after $half $name) " " }}</span>
+    </h1>
+    {{- with .Params.role }}
+    <p class="hero-role">{{ . }}</p>
+    {{- end }}
+    <div class="hero-intro">{{ .Content }}</div>
     <div class="hero-actions">
-      <a href="{{ .Site.Params.socials.linkedin }}" target="_blank" class="btn btn-primary">LinkedIn</a>
-      <a href="{{ .Site.Params.socials.github }}" target="_blank" class="btn btn-outline">GitHub</a>
+      <a class="button" href="{{ "blog/" | relLangURL }}">{{ i18n "read_blog" }}</a>
+      {{- with site.Params.socials.linkedin }}<a class="quiet-link" href="{{ . }}" rel="me">LinkedIn</a>{{ end }}
+      {{- with site.Params.socials.github }}<a class="quiet-link" href="{{ . }}" rel="me">GitHub</a>{{ end }}
     </div>
   </div>
-  <div class="hero-image-wrapper">
-    <img src="{{ .Site.Params.avatar }}" alt="{{ .Site.Params.author }}" class="floating-avatar">
+  <div class="hero-portrait">
+    {{ partial "picture.html" (dict "page" site.Home "src" site.Params.avatar "alt" site.Params.author "widths" (slice 320 480 640) "sizes" "(min-width: 768px) 18rem, 12rem" "ratio" "4:5" "eager" true) }}
   </div>
-</div>
+</section>
 
-{{ if .Params.experiences }}
-<div class="section-experiences">
-  <h2>{{ i18n "working_experiences" | default "Experiences" }}</h2>
-  <div class="timeline">
-    {{ range .Params.experiences }}
-    <div class="timeline-item">
-      <div class="timeline-dot"></div>
-      <div class="timeline-content">
-        {{ if .image }}<img src="{{ .image }}" alt="{{ .company }}" class="timeline-image">{{ end }}
-        <div class="timeline-text">
-          <h3>{{ .title }} at {{ .company }}</h3>
-          <span class="timeline-date">{{ .duration }}</span>
-          <p>{{ .description }}</p>
-        </div>
-      </div>
+{{- $blog := site.GetPage "/blog" }}
+{{- $featured := "" }}
+{{- with .Params.featured }}{{ $featured = site.GetPage . }}{{ end }}
+
+{{- with $featured }}
+{{- $parts := .RegularPages.ByWeight }}
+<section class="home-section featured" aria-labelledby="featured-heading">
+  <h2 class="section-heading" id="featured-heading">{{ i18n "featured_series" }}</h2>
+  <div class="featured-panel">
+    <div class="featured-text">
+      <h3 class="featured-title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+      {{- with .Summary }}<p class="featured-summary">{{ . | plainify | strings.TrimSpace }}</p>{{ end }}
+      {{- if $parts }}
+      <ol class="part-list">
+        {{- range $parts }}
+        <li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>
+        {{- end }}
+      </ol>
+      {{- end }}
+      <a class="button button-quiet" href="{{ .RelPermalink }}">{{ i18n "read_series" }}</a>
     </div>
-    {{ end }}
+    {{- with .Params.image }}
+    <div class="featured-media">
+      {{ partial "picture.html" (dict "page" $featured "src" . "alt" "" "widths" (slice 560 840 1120) "sizes" "(min-width: 960px) 30rem, 100vw") }}
+    </div>
+    {{- end }}
   </div>
-</div>
-{{ end }}
+</section>
+{{- end }}
 
-{{ if .Params.certificates }}
-<div class="section-certificates">
-  <h2>{{ i18n "certificates" | default "Certificates" }}</h2>
-  <div class="card-grid">
-    {{ range .Params.certificates }}
-    {{ if .link }}<a href="{{ .link }}" target="_blank" class="card">{{ else }}<div class="card">{{ end }}
-        {{ if .image }}<img src="{{ .image }}" alt="{{ .name }}"
-          style="object-fit: contain; background: white; padding: 10px;">{{ end }}
-        <div class="card-content">
-          <h3>{{ .name }}</h3>
-          <p>{{ .issuer }}</p>
-          {{ if .date }}<p>Issued: {{ .date }}</p>{{ end }}
+{{- with $blog }}
+{{- $entries := .Pages.ByDate.Reverse }}
+{{- with $featured }}{{ $entries = where $entries "Path" "ne" .Path }}{{ end }}
+{{- if $entries }}
+<section class="home-section" aria-labelledby="writing-heading">
+  <h2 class="section-heading" id="writing-heading">{{ i18n "writing" }}</h2>
+  <ul class="entry-list">
+    {{- range first 6 $entries }}{{ partial "entry.html" (dict "page" . "level" 3) }}{{ end }}
+  </ul>
+  <p class="section-more"><a href="{{ .RelPermalink }}">{{ i18n "all_posts" }}</a></p>
+</section>
+{{- end }}
+{{- end }}
+
+{{- if or .Params.experiences .Params.certificates }}
+<div class="home-section about-grid">
+  {{- with .Params.experiences }}
+  <section aria-labelledby="experience-heading">
+    <h2 class="section-heading" id="experience-heading">{{ i18n "experience" }}</h2>
+    <ol class="timeline">
+      {{- $items := . }}
+      {{- range $i := seq (sub (len $items) 1) -1 0 }}
+      {{- $e := index $items $i }}
+      <li class="timeline-item">
+        {{- with $e.image }}<span class="logo-tile"><img src="{{ . }}" alt="" loading="lazy" decoding="async"></span>{{ end }}
+        <div>
+          <h3 class="timeline-title">{{ $e.title }}</h3>
+          <p class="timeline-org">{{ $e.company }}</p>
+          <p class="timeline-date">{{ $e.duration }}</p>
+          {{- with $e.description }}<p class="timeline-desc">{{ . }}</p>{{ end }}
         </div>
-        {{ if .link }}</a>{{ else }}</div>{{ end }}
-  {{ end }}
+      </li>
+      {{- end }}
+    </ol>
+  </section>
+  {{- end }}
+  {{- with .Params.certificates }}
+  <section aria-labelledby="certificates-heading">
+    <h2 class="section-heading" id="certificates-heading">{{ i18n "certificates" }}</h2>
+    <ul class="cert-list">
+      {{- range . }}
+      <li class="cert">
+        {{- with .image }}<span class="logo-tile logo-tile-lg"><img src="{{ . }}" alt="" loading="lazy" decoding="async"></span>{{ end }}
+        <div>
+          <h3 class="cert-name">{{ if .link }}<a href="{{ .link }}">{{ .name }}</a>{{ else }}{{ .name }}{{ end }}</h3>
+          <p class="cert-meta">{{ .issuer }}{{ with .date }}<br>{{ i18n "issued_on" }} {{ . }}{{ end }}</p>
+        </div>
+      </li>
+      {{- end }}
+    </ul>
+  </section>
+  {{- end }}
 </div>
-</div>
-{{ end }}
-
-<div class="section-recent-posts">
-  <h2>{{ i18n "recent_posts" | default "Recent Posts" }}</h2>
-  <div class="card-grid">
-    {{ range first 6 (where .Site.RegularPages "Type" "blog") }}
-    <a href="{{ .Permalink }}" class="card">
-      {{ if .Params.image }}
-      <img src="{{ .Params.image }}" alt="{{ .Title }}">
-      {{ else }}
-      <img src="https://via.placeholder.com/400x200/5c5f77/eff1f5.png?text=Draft" alt="Placeholder">
-      {{ end }}
-      <div class="card-content">
-        <h3>{{ .Title }}</h3>
-        <p>{{ .Summary | truncate 100 }}</p>
-        <small>{{ .Date.Format "02 Jan 2006" }}</small>
-      </div>
-    </a>
-    {{ end }}
-  </div>
-</div>
+{{- end }}
 {{ end }}

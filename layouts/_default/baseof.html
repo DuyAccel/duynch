@@ -1,15 +1,12 @@
 <!DOCTYPE html>
-<html lang="{{ .Site.Language.Lang }}">
+<html lang="{{ site.Language.Lang }}">
   {{ partial "head.html" . }}
-  <body>
-    <div class="container">
-      {{ partial "header.html" . }}
-      
-      <main id="main-content">
-        {{ block "main" . }}{{ end }}
-      </main>
-
-      {{ partial "footer.html" . }}
-    </div>
+  <body class="{{ if .IsHome }}is-home{{ else }}is-{{ .Kind }}{{ end }}" data-copy="{{ i18n "copy" }}" data-copied="{{ i18n "copied" }}">
+    <a class="skip-link" href="#main-content">{{ i18n "skip_to_content" }}</a>
+    {{ partial "header.html" . }}
+    <main id="main-content" class="container">
+      {{ block "main" . }}{{ end }}
+    </main>
+    {{ partial "footer.html" . }}
   </body>
 </html>

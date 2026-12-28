@@ -1,0 +1,18 @@
+{{- /*
+  Publishes a page-bundle resource under /images/, mirroring the content tree:
+
+    content/blog/00-x/screenshots/a.png  →  /images/blog/00-x/screenshots/a.png
+    content/me.jpg (home bundle)         →  /images/me.jpg
+
+  Every image the site serves comes out of here, so all of them share one URL
+  prefix (one CDN or cache rule) and their URLs do not depend on post slugs or
+  languages. Originals are not published on their own (hugo.yaml sets
+  build.publishResources: false), only what templates ask for.
+
+  dict:
+    page  the page that owns the resource
+    res   the resource, from .Resources.Get
+  returns the copied resource
+*/ -}}
+{{- $target := path.Join "images" (replace .page.File.Dir "\\" "/") .res.Name -}}
+{{- return resources.Copy $target .res -}}

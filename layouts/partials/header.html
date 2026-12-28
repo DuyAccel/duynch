@@ -1,56 +1,50 @@
+{{- $brand := index (split site.Title "|") 0 | strings.TrimSpace }}
 <header class="site-header">
-  <div class="site-title">
-    <a href="{{ .Site.Home.RelPermalink }}">{{ .Site.Title }}</a>
-  </div>
-  <nav class="nav-links">
-    {{ range .Site.Menus.main }}
-      <a href="{{ .URL }}">{{ .Name }}</a>
-    {{ end }}
-    
-    <div class="lang-switcher">
-      {{ $ctx := . }}
-      {{ range .Site.Home.AllTranslations }}
-        {{ $targetLink := .Permalink }}
-        {{ $outerLang := .Language.Lang }}
-        {{ $outerLabel := .Language.Label }}
-        {{ range $ctx.AllTranslations }}
-          {{ if eq .Language.Lang $outerLang }}
-            {{ $targetLink = .Permalink }}
-          {{ end }}
-        {{ end }}
-        <a href="{{ $targetLink }}" class="lang-toggle {{ if eq $outerLang $ctx.Language.Lang }}active{{ end }}">{{ $outerLabel }}</a>
-      {{ end }}
-    </div>
+  <div class="container header-inner">
+    <a class="wordmark" href="{{ site.Home.RelPermalink }}">{{ $brand }}</a>
+    <nav class="site-nav" aria-label="{{ i18n "main_nav" }}">
+      <ul class="nav-links">
+        {{- range site.Menus.main }}
+          {{- $exact := eq $.RelPermalink .URL }}
+          {{- $inside := and (ne .URL site.Home.RelPermalink) (strings.HasPrefix $.RelPermalink .URL) }}
+          <li{{ if eq .URL site.Home.RelPermalink }} class="nav-home"{{ end }}><a href="{{ .URL }}"{{ if $exact }} aria-current="page"{{ else if $inside }} class="is-active"{{ end }}>{{ .Name }}</a></li>
+        {{- end }}
+      </ul>
 
-    <button class="theme-toggle" id="theme-toggle" aria-label="Toggle Theme">
-      <svg id="moon-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
-      <svg id="sun-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
-    </button>
-  </nav>
+      <div class="lang-switcher" role="group" aria-label="{{ i18n "language" }}">
+        {{- $ctx := . }}
+        {{- range site.Home.AllTranslations }}
+          {{- $target := .RelPermalink }}
+          {{- $lang := .Language.Lang }}
+          {{- if not $ctx.Params.status }}{{/* error pages switch to the other home page */}}
+          {{- range $ctx.AllTranslations }}
+            {{- if eq .Language.Lang $lang }}{{ $target = .RelPermalink }}{{ end }}
+          {{- end }}
+          {{- end }}
+          {{- if eq $lang $ctx.Language.Lang }}
+          <span class="lang-current" lang="{{ $lang }}" title="{{ .Language.Label }}" aria-current="true">{{ upper $lang }}</span>
+          {{- else }}
+          <a href="{{ $target }}" lang="{{ $lang }}" hreflang="{{ $lang }}" title="{{ .Language.Label }}">{{ upper $lang }}</a>
+          {{- end }}
+        {{- end }}
+      </div>
+
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="{{ i18n "toggle_theme" }}" title="{{ i18n "toggle_theme" }}">
+        <svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+      </button>
+    </nav>
+  </div>
 </header>
 
 <script>
-  const toggleBtn = document.getElementById('theme-toggle');
-  const moonIcon = document.getElementById('moon-icon');
-  const sunIcon = document.getElementById('sun-icon');
-  
-  function updateIcon(theme) {
-    if(theme === 'dark') {
-      moonIcon.style.display = 'none';
-      sunIcon.style.display = 'block';
-    } else {
-      moonIcon.style.display = 'block';
-      sunIcon.style.display = 'none';
-    }
-  }
-
-  updateIcon(document.documentElement.getAttribute('data-theme'));
-
-  toggleBtn.addEventListener('click', () => {
-    let currentTheme = document.documentElement.getAttribute('data-theme');
-    let targetTheme = currentTheme === 'dark' ? 'light' : 'dark';
-    document.documentElement.setAttribute('data-theme', targetTheme);
-    localStorage.setItem('theme', targetTheme);
-    updateIcon(targetTheme);
-  });
+  (function () {
+    var toggle = document.getElementById('theme-toggle');
+    toggle.addEventListener('click', function () {
+      var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch (e) {}
+      window.dispatchEvent(new Event('themeChanged'));
+    });
+  })();
 </script>

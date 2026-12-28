@@ -1,0 +1,99 @@
+# Error pages that nginx serves in place of a failed request
+# (nginx/default.conf, error_page). Hugo builds one page per code and
+# language, at /errors/<code>.html and /en/errors/<code>.html
+# (content/errors/_content.gotmpl, layouts/errors/single.html).
+#
+# To add a code: add it here and an error_page line in nginx/default.conf.
+# The Docker build fails if nginx names a page that was not built.
+#
+# Text: say what happened and what the reader can do next. No apologies.
+
+- code: 400
+  reason: Bad Request
+  vi:
+    title: Yêu cầu không hợp lệ
+    text: Máy chủ không đọc được yêu cầu này. Nguyên nhân thường gặp là liên kết bị cắt dở khi sao chép, hoặc cookie của trình duyệt cho trang này quá lớn. Hãy mở lại trang từ trang chủ; nếu vẫn lỗi, xoá cookie của duynch.com rồi thử lại.
+  en:
+    title: Bad request
+    text: The server could not read this request. Usually the link was cut off when it was copied, or the browser's cookies for this site have grown too large. Open the page again from the home page; if that fails, clear the cookies for duynch.com and try again.
+
+- code: 403
+  reason: Forbidden
+  vi:
+    title: Không có quyền truy cập
+    text: Địa chỉ này trỏ tới một thư mục hoặc tệp không được công khai. Nội dung của trang nằm trong các bài viết; hãy bắt đầu từ trang chủ hoặc danh sách bài viết.
+  en:
+    title: Access denied
+    text: This address points at a folder or file that is not public. Everything on this site lives in its posts; start from the home page or the list of posts.
+
+- code: 404
+  reason: Not Found
+  vi:
+    title: Không tìm thấy trang
+    text: Không có trang nào ở địa chỉ này. Có thể địa chỉ bị gõ sai, hoặc bài viết đã chuyển sang đường dẫn mới. Các bài viết mới nhất nằm ngay bên dưới.
+  en:
+    title: Page not found
+    text: There is no page at this address. It may have a typo, or the post may have moved to a new URL. The latest posts are listed below.
+
+- code: 405
+  reason: Method Not Allowed
+  vi:
+    title: Phương thức không được hỗ trợ
+    text: Đây là trang web tĩnh, chỉ trả lời các yêu cầu đọc (GET và HEAD). Biểu mẫu hoặc công cụ vừa gửi dữ liệu tới địa chỉ này cần được trỏ tới nơi khác.
+  en:
+    title: Method not allowed
+    text: This is a static site and only answers read requests (GET and HEAD). Whatever just sent data to this address needs to point somewhere else.
+
+- code: 413
+  reason: Content Too Large
+  vi:
+    title: Dữ liệu gửi lên quá lớn
+    text: Yêu cầu chứa nhiều dữ liệu hơn mức máy chủ chấp nhận. Trang này không nhận tệp tải lên; hãy quay lại trang trước.
+  en:
+    title: Request too large
+    text: The request carries more data than the server accepts. This site does not take uploads; go back to the previous page.
+
+- code: 414
+  reason: URI Too Long
+  vi:
+    title: Đường dẫn quá dài
+    text: Địa chỉ dài hơn mức máy chủ chấp nhận, thường do tham số bị lặp lại khi liên kết được chia sẻ nhiều lần. Hãy xoá phần từ dấu ? trở về sau trong thanh địa chỉ rồi tải lại.
+  en:
+    title: Address too long
+    text: The address is longer than the server accepts, usually because query parameters piled up as the link was shared. Delete everything from the ? onwards in the address bar and reload.
+
+- code: 500
+  reason: Internal Server Error
+  vi:
+    title: Máy chủ gặp lỗi
+    text: Máy chủ gặp lỗi khi xử lý trang này. Hãy tải lại sau ít phút; nếu lỗi vẫn còn, báo cho tác giả qua GitHub hoặc LinkedIn ở cuối trang.
+  en:
+    title: Server error
+    text: The server hit an error while handling this page. Reload in a few minutes; if it keeps happening, tell the author through GitHub or LinkedIn at the bottom of the page.
+
+- code: 502
+  reason: Bad Gateway
+  vi:
+    title: Máy chủ phía sau trả lời sai
+    text: Cổng vào nhận được câu trả lời không hợp lệ từ máy chủ phía sau, thường trong lúc trang đang được cập nhật. Lỗi này thường tự hết sau vài giây; hãy tải lại trang.
+  en:
+    title: Bad gateway
+    text: The gateway got an invalid answer from the server behind it, usually while the site is being updated. This tends to clear within seconds; reload the page.
+
+- code: 503
+  reason: Service Unavailable
+  vi:
+    title: Trang tạm thời ngừng phục vụ
+    text: Máy chủ đang bảo trì hoặc quá tải. Hãy tải lại sau ít phút.
+  en:
+    title: Temporarily unavailable
+    text: The server is under maintenance or overloaded. Reload in a few minutes.
+
+- code: 504
+  reason: Gateway Timeout
+  vi:
+    title: Máy chủ phản hồi quá chậm
+    text: Máy chủ phía sau không trả lời trong thời gian chờ của cổng vào. Hãy tải lại sau ít phút.
+  en:
+    title: Gateway timeout
+    text: The server behind the gateway did not answer in time. Reload in a few minutes.

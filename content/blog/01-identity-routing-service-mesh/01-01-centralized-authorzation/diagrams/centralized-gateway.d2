@@ -1,0 +1,45 @@
+# Part 2: one CUSTOM policy on the shared gateway protects every listed host.
+# Hosts missing from the list (status.duynch.lab here) skip the check.
+vars: {
+  d2-config: {
+    title: "One gateway, one checkpoint, many internal tools"
+    description: "Requests for demo-app, longhorn and redis-insight hosts are checked by oauth2-proxy before iam-gateway forwards them; a host that is not listed in the CUSTOM policy goes straight through."
+  }
+}
+
+direction: down
+
+user: "Engineer · one SSO cookie on .duynch.lab" {class: person; width: 80; height: 90}
+
+ingress: "ns: ingress-internal" {
+  class: ns
+  direction: right
+  policy: "AuthorizationPolicy\nreq-auth-domains\naction: CUSTOM" {class: resource}
+  gw: "iam-gateway" {class: [edge; focal]}
+  policy -> gw: "targetRefs" {class: reply}
+}
+
+auth: "identity" {
+  class: ns
+  direction: down
+  o2p: "oauth2-proxy" {class: idp}
+  kc: "Keycloak" {class: idp}
+  o2p -> kc: "OIDC" {class: auth}
+}
+
+tools: "upstreams" {
+  class: ns
+  layout: grid {
+    columns: 2
+    gap: 16
+  }
+  demo: "demo-app.duynch.lab" {class: stable}
+  longhorn: "longhorn.duynch.lab" {class: stable}
+  redis: "redis-insight.duynch.lab" {class: stable}
+  status: "status.duynch.lab\n(not in hosts)" {class: neutral}
+}
+
+user -> ingress.gw: "HTTPS" {class: flow}
+ingress.gw -> auth.o2p: "check listed hosts" {class: auth}
+ingress.gw -> tools: "allowed (session OK)" {class: ok}
+ingress.gw -> tools.status: "no check" {class: reply}

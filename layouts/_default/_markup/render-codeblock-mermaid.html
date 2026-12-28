@@ -1,0 +1,4 @@
+<div class="mermaid" data-src="{{- .Inner | base64Encode -}}">
+  {{- .Inner | safeHTML -}}
+</div>
+{{ .Page.Store.Set "hasMermaid" true }}

@@ -1,0 +1,104 @@
+# Catppuccin Mocha palette for duynch.com diagrams (dark mode).
+# render.sh prepends this file to every diagram; theme-light.d2 defines the
+# same class names with Catppuccin Latte colors. Keep the two files in sync.
+vars: {
+  d2-config: {
+    theme: "Dark Mauve"
+    layout-engine: tala
+    pad: 24
+    theme-overrides: {
+      N1: "#cdd6f4"
+      N2: "#bac2de"
+      N3: "#a6adc8"
+      N4: "#6c7086"
+      N5: "#45475a"
+      N6: "#313244"
+      N7: "#1e1e2e"
+      B1: "#bac2de"
+      B2: "#b4befe"
+      B3: "#45475a"
+      B4: "#181825"
+      B5: "#232334"
+      B6: "#313244"
+      AA2: "#cba6f7"
+      AA4: "#313244"
+      AA5: "#2c2a40"
+      AB4: "#313244"
+      AB5: "#2a2f45"
+    }
+  }
+}
+
+classes: {
+  # ---- nodes, coloured by role -------------------------------------------
+  person: {
+    shape: person
+    style: {fill: "#313244"; stroke: "#a6adc8"; font-color: "#cdd6f4"}
+  }
+  edge: {
+    style: {fill: "#4a3c40"; stroke: "#fab387"; font-color: "#cdd6f4"; border-radius: 6}
+  }
+  idp: {
+    style: {fill: "#413956"; stroke: "#cba6f7"; font-color: "#cdd6f4"; border-radius: 6}
+  }
+  mesh: {
+    style: {fill: "#333c57"; stroke: "#89b4fa"; font-color: "#cdd6f4"; border-radius: 6}
+  }
+  stable: {
+    style: {fill: "#394545"; stroke: "#a6e3a1"; font-color: "#cdd6f4"; border-radius: 6}
+  }
+  canary: {
+    style: {fill: "#4a4548"; stroke: "#f9e2af"; font-color: "#cdd6f4"; border-radius: 6}
+  }
+  danger: {
+    style: {fill: "#493446"; stroke: "#f38ba8"; font-color: "#cdd6f4"; border-radius: 6}
+  }
+  neutral: {
+    style: {fill: "#313244"; stroke: "#7f849c"; font-color: "#cdd6f4"; border-radius: 6}
+  }
+  resource: {
+    shape: page
+    style: {fill: "#313244"; stroke: "#7f849c"; font-color: "#bac2de"; font-size: 14}
+  }
+  decision: {
+    shape: diamond
+    style: {fill: "#313244"; stroke: "#b4befe"; font-color: "#cdd6f4"}
+  }
+  note: {
+    shape: text
+    style: {font-color: "#a6adc8"; font-size: 14; italic: true}
+  }
+  # ---- containers ----------------------------------------------------------
+  zone: {
+    style: {fill: "#181825"; stroke: "#6c7086"; stroke-dash: 4; font-color: "#bac2de"; border-radius: 8}
+  }
+  ns: {
+    style: {fill: "#232334"; stroke: "#585b70"; stroke-dash: 3; font-color: "#a6adc8"; font-size: 15; border-radius: 8}
+  }
+  # ---- emphasis ------------------------------------------------------------
+  focal: {
+    style: {stroke-width: 3; bold: true}
+  }
+  # ---- connections ---------------------------------------------------------
+  flow: {
+    style: {stroke: "#9399b2"; font-color: "#bac2de"; stroke-width: 2}
+  }
+  ok: {
+    style: {stroke: "#a6e3a1"; font-color: "#a6e3a1"; stroke-width: 2}
+  }
+  hot: {
+    style: {stroke: "#f9e2af"; font-color: "#f9e2af"; stroke-width: 2}
+  }
+  auth: {
+    style: {stroke: "#cba6f7"; font-color: "#cba6f7"; stroke-width: 2}
+  }
+  tunnel: {
+    style: {stroke: "#89b4fa"; font-color: "#89b4fa"; stroke-width: 2}
+  }
+  deny: {
+    style: {stroke: "#f38ba8"; font-color: "#f38ba8"; stroke-width: 2; stroke-dash: 5}
+  }
+  reply: {
+    style: {stroke: "#9399b2"; font-color: "#bac2de"; stroke-dash: 3}
+  }
+}

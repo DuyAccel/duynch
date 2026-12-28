@@ -1,0 +1,104 @@
+# Catppuccin Latte palette for duynch.com diagrams (light mode).
+# render.sh prepends this file to every diagram; theme-dark.d2 defines the
+# same class names with Catppuccin Mocha colors. Keep the two files in sync.
+vars: {
+  d2-config: {
+    theme: "Neutral Default"
+    layout-engine: tala
+    pad: 24
+    theme-overrides: {
+      N1: "#4c4f69"
+      N2: "#5c5f77"
+      N3: "#6c6f85"
+      N4: "#9ca0b0"
+      N5: "#bcc0cc"
+      N6: "#dce0e8"
+      N7: "#eff1f5"
+      B1: "#5c5f77"
+      B2: "#7287fd"
+      B3: "#ccd0da"
+      B4: "#e6e9ef"
+      B5: "#eceef3"
+      B6: "#fbfbfd"
+      AA2: "#8839ef"
+      AA4: "#e6e9ef"
+      AA5: "#f4f0fd"
+      AB4: "#e6e9ef"
+      AB5: "#eef3fd"
+    }
+  }
+}
+
+classes: {
+  # ---- nodes, coloured by role -------------------------------------------
+  person: {
+    shape: person
+    style: {fill: "#ffffff"; stroke: "#6c6f85"; font-color: "#4c4f69"}
+  }
+  edge: {
+    style: {fill: "#fee8da"; stroke: "#fe640b"; font-color: "#4c4f69"; border-radius: 6}
+  }
+  idp: {
+    style: {fill: "#ede1fd"; stroke: "#8839ef"; font-color: "#4c4f69"; border-radius: 6}
+  }
+  mesh: {
+    style: {fill: "#dde8fd"; stroke: "#1e66f5"; font-color: "#4c4f69"; border-radius: 6}
+  }
+  stable: {
+    style: {fill: "#e2f1df"; stroke: "#40a02b"; font-color: "#4c4f69"; border-radius: 6}
+  }
+  canary: {
+    style: {fill: "#faeedd"; stroke: "#df8e1d"; font-color: "#4c4f69"; border-radius: 6}
+  }
+  danger: {
+    style: {fill: "#f8dbe1"; stroke: "#d20f39"; font-color: "#4c4f69"; border-radius: 6}
+  }
+  neutral: {
+    style: {fill: "#ffffff"; stroke: "#8c8fa1"; font-color: "#4c4f69"; border-radius: 6}
+  }
+  resource: {
+    shape: page
+    style: {fill: "#ffffff"; stroke: "#8c8fa1"; font-color: "#5c5f77"; font-size: 14}
+  }
+  decision: {
+    shape: diamond
+    style: {fill: "#ffffff"; stroke: "#7287fd"; font-color: "#4c4f69"}
+  }
+  note: {
+    shape: text
+    style: {font-color: "#6c6f85"; font-size: 14; italic: true}
+  }
+  # ---- containers ----------------------------------------------------------
+  zone: {
+    style: {fill: "#e6e9ef"; stroke: "#9ca0b0"; stroke-dash: 4; font-color: "#5c5f77"; border-radius: 8}
+  }
+  ns: {
+    style: {fill: "#eceef3"; stroke: "#acb0be"; stroke-dash: 3; font-color: "#6c6f85"; font-size: 15; border-radius: 8}
+  }
+  # ---- emphasis ------------------------------------------------------------
+  focal: {
+    style: {stroke-width: 3; bold: true}
+  }
+  # ---- connections ---------------------------------------------------------
+  flow: {
+    style: {stroke: "#7c7f93"; font-color: "#5c5f77"; stroke-width: 2}
+  }
+  ok: {
+    style: {stroke: "#40a02b"; font-color: "#40a02b"; stroke-width: 2}
+  }
+  hot: {
+    style: {stroke: "#df8e1d"; font-color: "#c47a10"; stroke-width: 2}
+  }
+  auth: {
+    style: {stroke: "#8839ef"; font-color: "#8839ef"; stroke-width: 2}
+  }
+  tunnel: {
+    style: {stroke: "#1e66f5"; font-color: "#1e66f5"; stroke-width: 2}
+  }
+  deny: {
+    style: {stroke: "#d20f39"; font-color: "#d20f39"; stroke-width: 2; stroke-dash: 5}
+  }
+  reply: {
+    style: {stroke: "#7c7f93"; font-color: "#5c5f77"; stroke-dash: 3}
+  }
+}

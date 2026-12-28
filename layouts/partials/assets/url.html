@@ -1,0 +1,7 @@
+{{- /*
+  Public URL of a published resource. With params.assets.cdnURL set
+  (e.g. "https://cdn.duynch.com"), images are served from that host; the CDN
+  pulls them from the same paths on this site. Empty means same origin.
+*/ -}}
+{{- $base := strings.TrimSuffix "/" (site.Params.assets.cdnURL | default "") -}}
+{{- return printf "%s%s" $base .RelPermalink -}}

@@ -1,0 +1,22 @@
+{{- /*
+  Screenshot stored in the page bundle, captured at 2x device pixels.
+
+    {{< screenshot src="screenshots/keycloak-client-settings.webp" alt="..." caption="..." >}}
+
+  The image is laid out at half its pixel size, so it stays sharp on HiDPI
+  screens and never grows past its natural size. Clicking opens the full image.
+*/ -}}
+{{- $src := .Get "src" -}}
+{{- $img := .Page.Resources.Get $src -}}
+{{- if not $img -}}
+  {{- errorf "screenshot shortcode: %s missing next to %s" $src .Page.File.Path -}}
+{{- end -}}
+{{- $url := partial "assets/url.html" ((partial "assets/place.html" (dict "page" .Page "res" $img)) | fingerprint "md5") }}
+<figure class="screenshot">
+  <a href="{{ $url }}" target="_blank" rel="noopener" title="{{ i18n "open_full_image" }}">
+    <img src="{{ $url }}" alt="{{ .Get "alt" }}" width="{{ div $img.Width 2 }}" height="{{ div $img.Height 2 }}" loading="lazy" decoding="async">
+  </a>
+  {{- with .Get "caption" }}
+  <figcaption>{{ . | markdownify }}</figcaption>
+  {{- end }}
+</figure>

@@ -1,0 +1,31 @@
+# Part 3: which layer stops which caller. Legitimate traffic passes all three.
+vars: {
+  d2-config: {
+    title: "Three layers, four attempts"
+    description: "An anonymous browser is redirected to login and a forged routing header is removed at the gateway; an in-cluster pod without a JWT gets 403 at the waypoint; a pod that dials a pod IP directly is reset by ztunnel. Alice with a session passes the gateway, waypoint and ztunnel to reach the canary pod."
+  }
+}
+
+direction: down
+
+alice: "alice · valid session" {class: person; width: 80; height: 90}
+
+gw: "Layer 1 · iam-gateway\nCUSTOM ext_authz + header strip" {class: edge}
+wp: "Layer 2 · waypoint\nRequestAuthentication + ALLOW" {class: mesh}
+zt: "Layer 3 · ztunnel\nDENY unless source = sa/waypoint" {class: mesh}
+pod: "demo-app pods" {class: [canary; focal]}
+
+anon: "anonymous browser" {class: danger}
+forger: "bob + forged\nx-jwt-claims-early-access" {class: danger}
+insider: "pod inside the cluster\nwithout a JWT" {class: danger}
+direct: "pod dialing a pod IP\n(skips the waypoint)" {class: danger}
+
+alice -> gw: "HTTPS" {class: ok}
+gw -> wp: "HBONE + Bearer JWT" {class: ok}
+wp -> zt: "routed to canary" {class: ok}
+zt -> pod: "mTLS, source = waypoint" {class: ok}
+
+anon -> gw: "302 → Keycloak login" {class: deny}
+forger -> gw: "header removed → STABLE" {class: deny}
+insider -> wp: "403 RBAC: access denied" {class: deny}
+direct -> zt: "connection reset" {class: deny}

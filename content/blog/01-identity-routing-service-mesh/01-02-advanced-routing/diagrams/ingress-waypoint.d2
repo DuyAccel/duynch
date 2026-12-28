@@ -1,0 +1,36 @@
+# Part 3: what istio.io/ingress-use-waypoint changes for traffic that enters
+# through the ingress gateway.
+vars: {
+  d2-config: {
+    title: "Ingress traffic with and without istio.io/ingress-use-waypoint"
+    description: "Without the label the gateway tunnels straight to the pod, skipping the waypoint, and ztunnel's DENY policy resets the connection. With the label the gateway sends the request to the waypoint, which applies JWT checks and routing before ztunnel lets it reach the pod."
+  }
+}
+
+layout: grid {
+  columns: 2
+  gap: 48
+}
+
+without: "Service without the label" {
+  class: ns
+  direction: down
+  gw: "iam-gateway" {class: edge}
+  zt: "ztunnel (pod's node)" {class: mesh}
+  pod: "demo-app-stable pod" {class: neutral}
+  skipped: "RequestAuthentication, ALLOW and\nHTTPRoute on the waypoint never run" {class: note}
+  gw -> zt: "HBONE straight to pod\nsource: sa/iam-gateway-istio" {class: flow}
+  zt -> pod: "DENY: source is not waypoint\n→ reset, browser sees 503" {class: deny}
+}
+
+with: "istio.io/ingress-use-waypoint: \"true\"" {
+  class: ns
+  direction: down
+  gw: "iam-gateway" {class: edge}
+  wp: "waypoint\nJWT · ALLOW · HTTPRoute" {class: [mesh; focal]}
+  zt: "ztunnel (pod's node)" {class: mesh}
+  pod: "demo-app pod\n(canary or stable)" {class: stable}
+  gw -> wp: "HBONE :15008" {class: tunnel}
+  wp -> zt: "HBONE\nsource: sa/waypoint" {class: tunnel}
+  zt -> pod: "DENY rule passes" {class: ok}
+}
