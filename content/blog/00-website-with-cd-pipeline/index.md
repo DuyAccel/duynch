@@ -160,7 +160,7 @@ Nếu bạn thắc mắc những **secret** này ở đâu ra:
   SERVER: ${{ secrets.SERVER }}     # IP của server
   SV_USER: ${{ secrets.SV_USER }}   # Username trên server
 ```
-![](screenshots/secrets.png)
+![](screenshots/actions-secrets.png)
 
 Thì đáp án đó là github secrets, ta sẽ cần thêm chúng vào trong github repository trước khi thực thi pipeline. Đầu tiên hãy vào `your repository -> Settings -> 
 Security -> Secrets and variables -> Actions` sau đó thêm các secret trên vào. 
