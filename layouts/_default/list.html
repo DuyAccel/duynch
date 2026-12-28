@@ -1,23 +1,43 @@
 {{ define "main" }}
-<div class="list-header">
-  <h1>{{ .Title }}</h1>
-  {{ if .Content }}<div class="list-content">{{ .Content }}</div>{{ end }}
-</div>
+{{- $isSeries := and .IsSection .Params.series }}
+<div class="list-page{{ if $isSeries }} is-series{{ end }}">
+  <header class="page-header">
+    <h1 class="page-title">{{ .Title }}</h1>
+    {{- with .Description }}<p class="page-lead">{{ . }}</p>{{ end }}
+  </header>
 
-<div class="card-grid">
-  {{ range .Pages }}
-  <a href="{{ .Permalink }}" class="card">
-    {{ if .Params.image }}
-      <img src="{{ .Params.image }}" alt="{{ .Title }}">
-    {{ else }}
-      <img src="https://via.placeholder.com/400x200/5c5f77/eff1f5.png?text=Draft" alt="Placeholder">
-    {{ end }}
-    <div class="card-content">
-      <h3>{{ .Title }}</h3>
-      <p>{{ .Summary | truncate 150 }}</p>
-      <small>{{ .Date.Format "02 Jan 2006" }}</small>
-    </div>
-  </a>
-  {{ end }}
+  {{- with .Params.image }}{{ if $isSeries }}
+  <figure class="page-figure">
+    {{ partial "picture.html" (dict "page" $ "src" . "alt" "" "widths" (slice 720 1080 1440) "sizes" "(min-width: 768px) 42rem, 100vw" "eager" true) }}
+  </figure>
+  {{- end }}{{ end }}
+
+  {{- if .Content }}
+  <div class="prose">{{ .Content }}</div>
+  {{- end }}
+
+  {{- if $isSeries }}
+    {{- with .RegularPages.ByWeight }}
+    <section class="series-index" aria-labelledby="series-parts">
+      <h2 id="series-parts">{{ i18n "series_parts" }}</h2>
+      <ol class="part-index">
+        {{- range . }}
+        <li>
+          <h3 class="entry-title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+          {{- with .Summary }}<p class="entry-summary">{{ . | plainify | strings.TrimSpace | truncate 200 }}</p>{{ end }}
+        </li>
+        {{- end }}
+      </ol>
+    </section>
+    {{- end }}
+  {{- else }}
+    {{- with .Pages.ByDate.Reverse }}
+    <ul class="entry-list">
+      {{- range . }}{{ partial "entry.html" (dict "page" . "level" 2) }}{{ end }}
+    </ul>
+    {{- else }}
+    <p class="empty-note">{{ i18n "empty_list" }}</p>
+    {{- end }}
+  {{- end }}
 </div>
 {{ end }}

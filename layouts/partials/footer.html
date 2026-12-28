@@ -1,9 +1,70 @@
 <footer class="site-footer">
-  <p>&copy; {{ now.Year }} {{ .Site.Params.author }}. Built with Hugo.</p>
-  <div class="social-links">
-    {{ if .Site.Params.socials.github }}<a href="{{ .Site.Params.socials.github }}" target="_blank">GitHub</a>{{ end }}
-    {{ if .Site.Params.socials.linkedin }}<a href="{{ .Site.Params.socials.linkedin }}" target="_blank">LinkedIn</a>{{ end }}
-    {{ if .Site.Params.socials.rss }}<a href="{{ .Site.Params.socials.rss }}">RSS</a>{{ end }}
+  <div class="container footer-inner">
+    <p>&copy; {{ now.Year }} {{ site.Params.author }}</p>
+    <ul class="social-links">
+      {{- with site.Params.socials.github }}<li><a href="{{ . }}" rel="me">GitHub</a></li>{{ end }}
+      {{- with site.Params.socials.linkedin }}<li><a href="{{ . }}" rel="me">LinkedIn</a></li>{{ end }}
+      {{- with site.Params.socials.rss }}<li><a href="{{ "index.xml" | relLangURL }}">RSS</a></li>{{ end }}
+    </ul>
   </div>
 </footer>
-<script src="/js/copy-code.js"></script>
+<script src="/js/copy-code.js" defer></script>
+{{ if .Store.Get "hasToc" }}<script src="/js/toc.js" defer></script>{{ end }}
+
+{{ if .Store.Get "hasMermaid" }}
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+  
+  try {
+      const elkLayouts = await import('https://cdn.jsdelivr.net/npm/@mermaid-js/layout-elk@11/dist/mermaid-layout-elk.esm.min.mjs');
+      mermaid.registerLayoutLoaders(elkLayouts.default || elkLayouts);
+  } catch (e) {
+      console.warn("Failed to load ELK layout", e);
+  }
+
+  async function renderMermaid() {
+      let isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      
+      mermaid.initialize({ 
+        startOnLoad: false, 
+        theme: 'base',
+        themeVariables: {
+          fontFamily: '"Be Vietnam Pro", system-ui, sans-serif',
+          primaryColor: isDark ? '#45475a' : '#bcc0cc', // Surface1
+          primaryTextColor: isDark ? '#cdd6f4' : '#4c4f69', // Text
+          primaryBorderColor: isDark ? '#cba6f7' : '#8839ef', // Mauve
+          lineColor: isDark ? '#fab387' : '#fe640b', // Peach
+          secondaryColor: isDark ? '#11111b' : '#e6e9ef', // Crust / Mantle (subgraph bg)
+          tertiaryColor: isDark ? '#585b70' : '#9ca0b0', // Surface2 / Overlay0 (subgraph border)
+        },
+        flowchart: {
+          defaultRenderer: 'elk',
+          curve: 'linear',
+          nodeSpacing: 50,
+          rankSpacing: 50,
+          htmlLabels: false,
+          padding: 15
+        }
+      });
+
+      // Restore original markdown source
+      document.querySelectorAll('.mermaid').forEach(el => {
+          const b64 = el.getAttribute('data-src');
+          if (b64) {
+              const bin = atob(b64);
+              const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+              el.textContent = new TextDecoder().decode(bytes);
+              el.removeAttribute('data-processed');
+          }
+      });
+
+      await mermaid.run({ querySelector: '.mermaid' });
+  }
+
+  await renderMermaid();
+
+  window.addEventListener('themeChanged', async () => {
+      await renderMermaid();
+  });
+</script>
+{{ end }}

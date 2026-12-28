@@ -1,0 +1,44 @@
+# Part 3: how a Keycloak user attribute becomes a routing decision.
+# (The forged-header case is drawn in defense-layers.d2.)
+vars: {
+  d2-config: {
+    title: "From user attribute to route"
+    description: "Keycloak maps the early_access attribute into the signed ID token; oauth2-proxy keeps it in the session and the gateway forwards it as a Bearer token; the waypoint verifies it, copies the claim to a header and the HTTPRoute sends the request to canary."
+  }
+}
+
+direction: down
+
+kc: "Keycloak · realm demo-app" {
+  class: ns
+  direction: right
+  attr: "user alice\nearly_access = true" {class: idp}
+  mapper: "User Attribute\nmapper" {class: idp}
+  token: "ID token\nearly_access: true" {class: [idp; focal]}
+  attr -> mapper {class: auth}
+  mapper -> token: "Add to ID token" {class: auth}
+}
+
+edge: "iam-gateway + oauth2-proxy" {
+  class: ns
+  direction: right
+  session: "_oauth2_proxy\nsession cookie" {class: edge}
+  bearer: "Authorization:\nBearer <id_token>" {class: edge}
+  session -> bearer: "ext_authz 200" {class: flow}
+}
+
+wp: "waypoint · ns demo-app" {
+  class: ns
+  direction: right
+  verify: "RequestAuthentication\nverify signature" {class: mesh}
+  header: "x-jwt-claims-\nearly-access: true" {class: [mesh; focal]}
+  route: "HTTPRoute\nExact \"true\"" {class: mesh}
+  verify -> header {class: tunnel}
+  header -> route {class: tunnel}
+}
+
+canary: "demo-app-canary" {class: canary}
+
+kc.token -> edge.session: "login (Part 1)" {class: auth}
+edge.bearer -> wp.verify: "HBONE" {class: tunnel}
+wp.route -> canary {class: hot}

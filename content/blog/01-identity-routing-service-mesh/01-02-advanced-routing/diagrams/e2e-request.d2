@@ -1,0 +1,34 @@
+# Part 3: one request end to end, from the browser to the chosen pod.
+# render-flags: --sequence-width 940
+vars: {
+  d2-config: {
+    title: "Identity-based routing: request flow"
+    description: "The gateway authenticates the session through ext_authz, tunnels the request with the ID token to the waypoint over HBONE; the waypoint verifies the JWT, copies the early_access claim into a header, authorizes the request and routes it to the canary or stable pod."
+  }
+}
+
+layout: sequence
+
+browser: "Browser" {class: person}
+gw: "iam-gateway" {class: edge}
+wp: "waypoint" {class: mesh}
+canary: "canary pod" {class: canary}
+stable: "stable pod" {class: stable}
+
+browser -> gw: "GET / + session cookie" {class: flow}
+gw -> gw: "ext_authz ✓\n+ Bearer id_token" {class: auth}
+gw -> wp: "HBONE :15008 (mTLS)\nsa/iam-gateway-istio" {class: tunnel}
+wp -> wp: "verify JWT, copy claim\n→ x-jwt-claims-*" {class: tunnel}
+wp -> wp: "ALLOW:\nrequestPrincipals ✓" {class: tunnel}
+
+route: "HTTPRoute demo-app-waypoint" {
+  shape: edge-group {branched: true; numbered: true}
+  early: "header = \"true\"" {
+    wp -> canary: "HBONE\nsa/waypoint" {class: hot}
+  }
+  other: "otherwise" {
+    wp -> stable: "HBONE\nsa/waypoint" {class: ok}
+  }
+}
+
+stable -> browser: "200 · CANARY or STABLE page" {class: reply}

@@ -1,36 +1,30 @@
-document.addEventListener('DOMContentLoaded', () => {
-  // Select Hugo's highlight wrapper or fallback to standard pre
-  const blocks = document.querySelectorAll('.highlight, pre:not(.highlight pre)');
+// Adds a copy button to every code block. Labels come from <body data-copy / data-copied>.
+document.addEventListener('DOMContentLoaded', function () {
+  var label = document.body.dataset.copy || 'Copy';
+  var done = document.body.dataset.copied || 'Copied';
+  var blocks = document.querySelectorAll('.highlight, pre:not(.highlight pre)');
 
-  blocks.forEach((block) => {
+  blocks.forEach(function (block) {
     if (block.querySelector('.copy-btn')) return;
 
-    const button = document.createElement('button');
+    var button = document.createElement('button');
+    button.type = 'button';
     button.className = 'copy-btn';
-    button.innerText = 'Copy';
+    button.textContent = label;
 
-    button.addEventListener('click', () => {
-      let textToCopy = '';
-      
-      const lntable = block.querySelector('.lntable');
-      if (lntable) {
-        // In line-numbered code, the actual code is in the last column
-        const codeTd = lntable.querySelector('.lntd:last-child');
-        textToCopy = codeTd ? codeTd.innerText : '';
-      } else {
-        const code = block.querySelector('code');
-        textToCopy = code ? code.innerText : block.innerText;
-      }
-
-      navigator.clipboard.writeText(textToCopy).then(() => {
-        button.innerText = 'Copied!';
+    button.addEventListener('click', function () {
+      // With line numbers, the code is in the last cell of the table.
+      var cell = block.querySelector('.lntable .lntd:last-child');
+      var code = cell || block.querySelector('code') || block;
+      navigator.clipboard.writeText(code.innerText.replace(/\n$/, '')).then(function () {
+        button.textContent = done;
         button.classList.add('copied');
-        setTimeout(() => {
-          button.innerText = 'Copy';
+        setTimeout(function () {
+          button.textContent = label;
           button.classList.remove('copied');
         }, 2000);
-      }).catch(err => {
-        console.error('Failed to copy: ', err);
+      }).catch(function (err) {
+        console.error('Copy failed:', err);
       });
     });
 

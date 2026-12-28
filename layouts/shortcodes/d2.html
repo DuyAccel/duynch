@@ -1,0 +1,37 @@
+{{- /*
+  Theme-aware D2 diagram stored in the page bundle.
+
+    {{< d2 src="architecture" alt="..." caption="..." >}}
+
+  Needs diagrams/<src>.light.svg and diagrams/<src>.dark.svg next to the page,
+  generated from diagrams/<src>.d2 by tools/d2/render.sh. Both images are in the
+  page; CSS shows the one that matches the site's data-theme. Clicking opens
+  the full-size SVG, which helps for wide diagrams on small screens. Both are
+  published under /images/ with a content hash (partials/assets/).
+*/ -}}
+{{- $src := .Get "src" -}}
+{{- $alt := .Get "alt" | default "" -}}
+{{- $caption := .Get "caption" -}}
+{{- $light := .Page.Resources.Get (printf "diagrams/%s.light.svg" $src) -}}
+{{- $dark := .Page.Resources.Get (printf "diagrams/%s.dark.svg" $src) -}}
+{{- if not (and $light $dark) -}}
+  {{- errorf "d2 shortcode: diagrams/%s.light.svg / .dark.svg missing next to %s (run tools/d2/render.sh)" $src .Page.File.Path -}}
+{{- end -}}
+{{- $w := "" -}}
+{{- $h := "" -}}
+{{- with findRESubmatch `viewBox="0 0 ([0-9.]+) ([0-9.]+)"` $light.Content 1 -}}
+  {{- $w = index (index . 0) 1 -}}
+  {{- $h = index (index . 0) 2 -}}
+{{- end -}}
+{{- $open := i18n "open_full_diagram" -}}
+<figure class="d2-diagram">
+  {{- range slice (dict "mode" "light" "res" $light) (dict "mode" "dark" "res" $dark) }}
+  {{- $url := partial "assets/url.html" ((partial "assets/place.html" (dict "page" $.Page "res" .res)) | fingerprint "md5") }}
+  <a class="d2-variant d2-{{ .mode }}" href="{{ $url }}" target="_blank" rel="noopener" title="{{ $open }}">
+    <img src="{{ $url }}" alt="{{ $alt }}"{{ with $w }} width="{{ . }}"{{ end }}{{ with $h }} height="{{ . }}"{{ end }} loading="lazy" decoding="async">
+  </a>
+  {{- end }}
+  {{- with $caption }}
+  <figcaption>{{ . | markdownify }}</figcaption>
+  {{- end }}
+</figure>

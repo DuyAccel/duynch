@@ -1,5 +1,8 @@
 ---
 title: "Trang chủ"
+role: "System Administrator tại Sacombank"
+# A series section to feature on the home page.
+featured: "/blog/01-identity-routing-service-mesh"
 experiences:
   - title: "Sinh viên IT (Computer Science Major)"
     company: "Saigon University"
@@ -27,4 +30,4 @@ certificates:
     date: "Tháng 7, 2024"
     image: "https://yt3.googleusercontent.com/nC6G94Tnv4zEUFVbXvf_4miYSV2fntdp1pqjpbcHDe9S4BjJOZH_oi5dSWHhfuipSjc9e4DBwA=s900-c-k-c0x00ffffff-no-rj"
 ---
-Xin chào, tôi là Nguyễn Châu Hiếu Duy. Tôi là một System Administrator chuyên về Cloud Native, OpenShift(Kubernetes) và Linux. Hiện tôi đang công tác tại Sacombank, tập trung vào việc triển khai hệ thống giám sát tự động và đảm bảo tính an toàn, khả dụng cao cho hạ tầng cốt lõi.
+Tôi làm việc với Cloud Native, OpenShift (Kubernetes) và Linux, tập trung vào hệ thống giám sát tự động và giữ cho hạ tầng cốt lõi an toàn, sẵn sàng cao. Blog này là nơi tôi ghi lại những gì học được.

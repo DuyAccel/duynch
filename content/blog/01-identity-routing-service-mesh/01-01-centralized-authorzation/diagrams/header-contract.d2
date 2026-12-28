@@ -1,0 +1,20 @@
+# Part 2: the three header lists of envoyExtAuthzHttp and where each applies.
+vars: {
+  d2-config: {
+    title: "ext_authz header contract"
+    description: "includeRequestHeadersInCheck selects what Envoy sends to oauth2-proxy; on 200, headersToUpstreamOnAllow copies headers to the upstream request; on any other status, headersToDownstreamOnDeny copies headers into the response for the browser."
+  }
+}
+
+direction: right
+
+browser: "Browser" {class: person; width: 80; height: 90}
+gw: "iam-gateway\next_authz filter" {class: [edge; focal]}
+o2p: "oauth2-proxy" {class: idp}
+app: "upstream app" {class: stable}
+
+browser -> gw: "request" {class: flow}
+gw -> o2p: "includeRequestHeadersInCheck\nauthorization · cookie\nx-forwarded-host · proto · uri" {class: auth}
+o2p -> gw: "200 = allow\nanything else = deny" {class: reply}
+gw -> app: "on allow · headersToUpstreamOnAllow\nauthorization · cookie\nx-auth-request-*" {class: ok}
+gw -> browser: "on deny · headersToDownstreamOnDeny\nlocation · set-cookie · content-type" {class: deny}

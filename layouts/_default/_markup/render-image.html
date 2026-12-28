@@ -1,0 +1,11 @@
+{{- /*
+  Markdown images: ![alt](screenshots/a.png) resolves against the page bundle
+  and goes through partials/picture.html (resized WebP, /images/ URL, CDN).
+*/ -}}
+{{- partial "picture.html" (dict
+  "page" .Page
+  "src" .Destination
+  "alt" .PlainText
+  "widths" (slice 720 1080 1440)
+  "sizes" "(min-width: 768px) 46rem, 100vw"
+) -}}

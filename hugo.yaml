@@ -33,12 +33,38 @@ pagination:
   pagerSize: 9
 
 enableRobotsTXT: true
+
+# D2 sources live next to the posts (diagrams/*.d2); only the SVGs that
+# tools/d2/render.sh generates from them get published.
+ignoreFiles:
+  - "\\.d2$"
 enableGitInfo: false
+
+# Always compile SCSS with Dart Sass. Hugo's default ("fallback") reuses the
+# last CSS in resources/_gen when Dart Sass is missing, without a warning, so
+# style changes silently disappear from local builds. Fail instead.
+build:
+  useResourceCacheWhen: never
 
 taxonomies:
   tag: tags
   category: categories
   series: series
+
+# Error pages (content/errors/) are files nginx names directly:
+# /errors/404.html rather than /errors/404/.
+uglyURLs:
+  errors: true
+
+# hugo server shows the same 404 page as production for unknown URLs.
+server:
+  redirects:
+    - from: "/en/**"
+      to: "/en/errors/404.html"
+      status: 404
+    - from: "/**"
+      to: "/errors/404.html"
+      status: 404
 
 permalinks:
   blog: "/blog/:year/:month/:slug/"
@@ -49,10 +75,20 @@ markup:
     renderer:
       unsafe: true
   highlight:
-    style: "catppuccin-mocha"
+    # Classes instead of inline colors, so code blocks follow the page theme:
+    # assets/scss/_chroma.scss holds Catppuccin Latte (light) and Mocha (dark).
+    noClasses: false
     lineNos: true
     codeFences: true
     guessSyntax: true
+
+# Images live in the page bundle of the page that uses them (content/**/;
+# site-wide ones such as the avatar sit next to content/_index.md). Templates
+# publish only the images they render, under /images/<content path>/
+# (layouts/partials/assets/), so originals like 5 MB PNG covers never ship.
+cascade:
+  - build:
+      publishResources: false
 
 outputs:
   home: ["HTML", "RSS"]
@@ -60,7 +96,11 @@ outputs:
 
 params:
   author: "Nguyễn Châu Hiếu Duy"
-  avatar: "/images/me.jpg"
+  avatar: "me.jpg"   # resource of the home page bundle (content/me.jpg)
+  assets:
+    # Serve every image from a CDN that pulls from this site, e.g.
+    # "https://cdn.duynch.com". Empty: same origin.
+    cdnURL: ""
   description: "System Administrator specializing in Cloud Native, OpenShift, Identity & Security."
   socials:
     github: "https://github.com/duyaccel"

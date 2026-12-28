@@ -1,0 +1,53 @@
+{{- /*
+  An error page (content/errors/_content.gotmpl). nginx serves it in place of
+  the page that failed, so the address bar still shows the requested URL and
+  every link here has to be root-relative.
+*/ -}}
+{{ define "main" }}
+{{- $code := .Params.status }}
+{{- $blog := site.GetPage "/blog" }}
+<div class="error-page">
+  <header>
+    <h1 class="error-heading">
+      <span class="error-code">{{ $code }}</span>
+      <span class="error-title">{{ .Title }}</span>
+    </h1>
+    <p class="error-text">{{ .Params.text }}</p>
+    <p class="error-address" hidden>{{ i18n "error_address" }} <code></code></p>
+  </header>
+
+  <div class="error-actions">
+    {{- if ge $code 500 }}
+    {{- /* href="" reloads the URL that failed, not this page's own URL */}}
+    <a class="button" href="">{{ i18n "error_reload" }}</a>
+    <a class="quiet-link" href="{{ site.Home.RelPermalink }}">{{ i18n "error_home" }}</a>
+    {{- else }}
+    <a class="button" href="{{ site.Home.RelPermalink }}">{{ i18n "error_home" }}</a>
+    {{- with $blog }}<a class="quiet-link" href="{{ .RelPermalink }}">{{ i18n "all_posts" }}</a>{{ end }}
+    {{- end }}
+  </div>
+
+  {{- if eq $code 404 }}
+  {{- with $blog }}{{ with first 3 .Pages.ByDate.Reverse }}
+  <section class="home-section" aria-labelledby="latest-heading">
+    <h2 class="section-heading" id="latest-heading">{{ i18n "error_latest" }}</h2>
+    <ul class="entry-list">
+      {{- range . }}{{ partial "entry.html" (dict "page" . "level" 3) }}{{ end }}
+    </ul>
+  </section>
+  {{- end }}{{ end }}
+  {{- end }}
+</div>
+
+<script>
+  // Show the address that failed, so a typo in it is easy to spot.
+  (function () {
+    var box = document.querySelector('.error-address');
+    var path = location.pathname + location.search;
+    try { path = decodeURI(path); } catch (e) {}
+    if (path.length > 160) path = path.slice(0, 160) + '…';
+    box.querySelector('code').textContent = location.host + path;
+    box.hidden = false;
+  })();
+</script>
+{{ end }}

@@ -1,0 +1,48 @@
+# Part 2: what Envoy's ext_authz filter does with oauth2-proxy's answer.
+# render-flags: --sequence-width 960
+# Any status other than 200 is a "deny": Envoy returns that response to the
+# browser, which is how the 302 redirects and Set-Cookie reach it.
+vars: {
+  d2-config: {
+    title: "ext_authz with oauth2-proxy: three requests"
+    description: "Without a session the check returns 302 to Keycloak; on the callback the check itself exchanges the code and sets the session cookie; with a valid session the check returns 200 plus an Authorization header that the gateway forwards to the app."
+  }
+}
+
+layout: sequence
+
+browser: "Browser" {class: person}
+gw: "iam-gateway\n(ext_authz)" {class: edge}
+o2p: "oauth2-proxy" {class: idp}
+kc: "Keycloak" {class: idp}
+app: "demo-app" {class: stable}
+
+nosession: "1 · no session" {
+  shape: edge-group
+  browser -> gw: "GET /" {class: flow}
+  gw -> o2p: "check GET /\ncookie, x-forwarded-*" {class: auth}
+  o2p -> gw: "302 → Keycloak\n+ csrf cookie" {class: reply}
+  gw -> browser: "302 (deny: location, set-cookie)" {class: reply}
+}
+
+callback: "2 · login and callback" {
+  shape: edge-group
+  browser -> kc: "login" {class: auth}
+  kc -> browser: "302 → /oauth2/callback?code" {class: reply}
+  browser -> gw: "GET /oauth2/callback?code" {class: flow}
+  gw -> o2p: "check /oauth2/callback" {class: auth}
+  o2p -> kc: "code + verifier" {class: auth}
+  kc -> o2p: "tokens" {class: reply}
+  o2p -> gw: "302 → / + session cookie" {class: reply}
+  gw -> browser: "302 + Set-Cookie (still a deny)" {class: reply}
+}
+
+session: "3 · valid session" {
+  shape: edge-group
+  browser -> gw: "GET / + cookie" {class: flow}
+  gw -> o2p: "check GET /" {class: auth}
+  o2p -> gw: "200 + Authorization: Bearer id_token" {class: ok}
+  gw -> app: "GET / + Authorization" {class: ok}
+  app -> gw: "200" {class: reply}
+  gw -> browser: "200 STABLE page" {class: reply}
+}

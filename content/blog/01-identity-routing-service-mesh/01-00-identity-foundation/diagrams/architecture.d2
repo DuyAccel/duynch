@@ -1,0 +1,54 @@
+# Series map: every component of the lab. Colours follow the part that
+# introduces it: purple = identity (Part 1), orange = edge authz (Part 2),
+# blue = mesh routing (Part 3). The caption in the post explains this.
+vars: {
+  d2-config: {
+    title: "Identity-aware routing lab: architecture"
+    description: "A browser reaches iam-gateway, which asks oauth2-proxy to check the session against Keycloak, then forwards the request over HBONE to the demo-app waypoint, which routes to the stable or canary deployment."
+  }
+}
+
+direction: down
+
+user: "Browser · alice / bob" {class: person; width: 90; height: 100}
+
+cluster: "Kubernetes · Istio ambient" {
+  class: zone
+  layout: grid {
+    gap: 40
+    map: |
+      ingress iam
+      app     idp
+    |
+  }
+
+  ingress: "ns: ingress-internal" {
+    class: ns
+    gw: "iam-gateway\nGateway API · Envoy" {class: [edge; focal]}
+  }
+
+  iam: "ns: iam-staging" {
+    class: ns
+    o2p: "oauth2-proxy\n:4180 · static://200" {class: idp}
+  }
+
+  idp: "IdP" {
+    class: ns
+    keycloak: "Keycloak\niam.duynch.lab\nrealm demo-app" {class: idp}
+  }
+
+  app: "ns: demo-app" {
+    class: ns
+    direction: down
+    wp: "waypoint\nL7 · HBONE :15008" {class: mesh}
+    stable: "demo-app-stable" {class: stable}
+    canary: "demo-app-canary" {class: canary}
+    wp -> stable: "default" {class: ok}
+    wp -> canary: "early_access\n= true" {class: hot}
+  }
+}
+
+user -> cluster.ingress.gw: "HTTPS · demo-app.duynch.lab" {class: flow}
+cluster.ingress.gw -> cluster.iam.o2p: "ext_authz\ncheck" {class: auth}
+cluster.iam.o2p -> cluster.idp.keycloak: "OIDC code + PKCE" {class: auth}
+cluster.ingress.gw -> cluster.app.wp: "HBONE + Bearer JWT" {class: tunnel}

@@ -1,0 +1,10 @@
+# Output and caches of local Hugo runs. The image builds them fresh: a local
+# public/ would otherwise ship pages and images the source no longer has, and
+# satisfy the Dockerfile's error-page check with stale files.
+public/
+resources/_gen/
+.hugo_build.lock
+
+.git/
+.codegraph/
+.gemini/

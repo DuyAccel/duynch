@@ -1,0 +1,21 @@
+{{- /*
+  One page per entry of data/errors.yaml and per language:
+  /errors/<code>.html (vi) and /en/errors/<code>.html (en). uglyURLs in
+  hugo.yaml gives them the .html names nginx asks for.
+
+  They never show up in lists, feeds or the sitemap. "render" has to be set
+  along with "list": a build map that leaves it out renders nothing.
+*/ -}}
+{{- $.EnableAllLanguages }}
+{{- $lang := $.Site.Language.Lang }}
+{{- range hugo.Data.errors }}
+  {{- $text := index . $lang }}
+  {{- $.AddPage (dict
+      "path" (string .code)
+      "kind" "page"
+      "title" $text.title
+      "params" (dict "status" .code "reason" .reason "text" $text.text)
+      "build" (dict "list" "never" "render" "always")
+      "sitemap" (dict "disable" true)
+  ) }}
+{{- end }}

@@ -1,0 +1,87 @@
+{{- /*
+  Image from a page bundle. Rasters become resized WebP with a srcset; SVG and
+  GIF are served as they are, with a content hash in the file name so a CDN
+  can cache them for good. Remote URLs pass through unchanged. A missing file
+  fails the build, so a broken image never reaches the site.
+
+  Theme pairs: when src is "name.light.ext" and the bundle also has
+  "name.dark.ext", both are written and CSS shows the one for the current
+  theme (img.theme-light / img.theme-dark in main.scss). Series covers work
+  this way (tools/covers/build.py).
+
+  dict:
+    page    the page whose bundle holds the image (site.Home for site-wide images)
+    src     path inside the bundle, e.g. "cover.png", or a remote URL
+    alt     alt text
+    widths  slice of widths to generate, e.g. (slice 360 720 1080)
+    sizes   the sizes attribute
+    ratio   optional "4:5" to crop
+    class   optional class on <img>
+    eager   true for above-the-fold images
+*/ -}}
+{{- $src := .src }}
+{{- $alt := .alt | default "" }}
+{{- $widths := .widths | default (slice 480 960 1440) }}
+{{- $sizes := .sizes | default "100vw" }}
+{{- $loading := cond (.eager | default false) "eager" "lazy" }}
+{{- $class := .class | default "" }}
+{{- $ratio := .ratio }}
+{{- $page := .page }}
+{{- if or (strings.HasPrefix $src "https://") (strings.HasPrefix $src "http://") }}
+  <img src="{{ $src }}" alt="{{ $alt }}"{{ with $class }} class="{{ . }}"{{ end }} loading="{{ $loading }}" decoding="async">
+{{- else }}
+  {{- $res := "" }}
+  {{- with $page }}{{ $res = .Resources.Get $src }}{{ end }}
+  {{- if not $res }}
+    {{- errorf "picture: %q is not in the page bundle of %q" $src (cond (isset . "page") (string .page.File) "?") }}
+  {{- else }}
+  {{- $variants := slice (dict "res" $res "class" $class) }}
+  {{- if strings.Contains $src ".light." }}
+    {{- with $page.Resources.Get (replace $src ".light." ".dark.") }}
+      {{- $variants = slice
+          (dict "res" $res "class" (trim (printf "%s theme-light" $class) " "))
+          (dict "res" . "class" (trim (printf "%s theme-dark" $class) " ")) }}
+    {{- end }}
+  {{- end }}
+  {{- range $variants }}
+  {{- $cls := .class }}
+  {{- $img := partial "assets/place.html" (dict "page" $page "res" .res) }}
+  {{- if in (slice "svg" "gif") $img.MediaType.SubType }}
+    {{- $f := $img | fingerprint "md5" }}
+    {{- /* width and height from the SVG's viewBox, so the page does not shift as it loads */}}
+    {{- $size := "" }}
+    {{- if eq $img.MediaType.SubType "svg" }}
+      {{- with findRESubmatch `viewBox="\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)[\s,]+([\d.]+)` $img.Content 1 }}
+        {{- $size = printf ` width="%s" height="%s"` (index . 0 1) (index . 0 2) }}
+      {{- end }}
+    {{- end }}
+  <img src="{{ partial "assets/url.html" $f }}"{{ $size | safeHTMLAttr }} alt="{{ $alt }}"{{ with $cls }} class="{{ . }}"{{ end }} loading="{{ $loading }}" decoding="async">
+  {{- else }}
+    {{- $rw := 0 }}{{- $rh := 0 }}
+    {{- with $ratio }}
+      {{- $p := split . ":" }}
+      {{- $rw = index $p 0 | int }}{{- $rh = index $p 1 | int }}
+    {{- end }}
+    {{- $set := slice }}
+    {{- $last := "" }}
+    {{- range $widths }}
+      {{- if le . $img.Width }}
+        {{- $r := "" }}
+        {{- if $rw }}
+          {{- $r = $img.Fill (printf "%dx%d webp q80 Smart" . (div (mul . $rh) $rw)) }}
+        {{- else }}
+          {{- $r = $img.Resize (printf "%dx webp q80" .) }}
+        {{- end }}
+        {{- $set = $set | append (printf "%s %dw" (partial "assets/url.html" $r) $r.Width) }}
+        {{- $last = $r }}
+      {{- end }}
+    {{- end }}
+    {{- if not $last }}
+      {{- $last = $img.Resize (printf "%dx webp q80" $img.Width) }}
+      {{- $set = slice (printf "%s %dw" (partial "assets/url.html" $last) $last.Width) }}
+    {{- end }}
+  <img src="{{ partial "assets/url.html" $last }}" srcset="{{ delimit $set ", " }}" sizes="{{ $sizes }}" width="{{ $last.Width }}" height="{{ $last.Height }}" alt="{{ $alt }}"{{ with $cls }} class="{{ . }}"{{ end }} loading="{{ $loading }}" decoding="async">
+  {{- end }}
+  {{- end }}
+  {{- end }}
+{{- end }}

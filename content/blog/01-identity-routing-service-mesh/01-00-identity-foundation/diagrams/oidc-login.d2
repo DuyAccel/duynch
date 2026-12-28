@@ -1,0 +1,32 @@
+# Part 1: the OIDC Authorization Code + PKCE login, before any mesh policy.
+# render-flags: --sequence-width 880
+# The gateway only routes /oauth2/* to oauth2-proxy (HTTPRoute auth-route).
+vars: {
+  d2-config: {
+    title: "OIDC login through oauth2-proxy"
+    description: "The browser hits /oauth2/start, is redirected to Keycloak, logs in, returns to /oauth2/callback; oauth2-proxy exchanges the code plus PKCE verifier for tokens and sets the _oauth2_proxy session cookie on .duynch.lab."
+  }
+}
+
+layout: sequence
+
+browser: "Browser" {class: person}
+gw: "iam-gateway" {class: edge}
+o2p: "oauth2-proxy" {class: idp}
+kc: "Keycloak" {class: idp}
+
+browser -> gw: "GET /oauth2/start" {class: flow}
+gw -> o2p: "HTTPRoute /oauth2 → :4180" {class: flow}
+o2p -> browser: "302 → Keycloak /auth\n(code_challenge, state)\nSet-Cookie: _oauth2_proxy_csrf" {class: reply}
+
+browser -> kc: "login form (alice / ****)" {class: auth}
+kc -> browser: "302 → /oauth2/callback?code&state" {class: reply}
+
+browser -> gw: "GET /oauth2/callback?code=…" {class: flow}
+gw -> o2p: "forward" {class: flow}
+o2p -> kc: "POST /token\ncode + code_verifier + client_secret" {class: auth}
+kc -> o2p: "id_token · access_token · refresh_token" {class: reply}
+o2p -> browser: "302 → original URL\nSet-Cookie: _oauth2_proxy (Domain=.duynch.lab)" {
+  class: reply
+  annotation: "tokens are encrypted\ninto the cookie"
+}

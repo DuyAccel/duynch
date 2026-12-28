@@ -1,58 +1,98 @@
 {{ define "main" }}
-<article class="single-post">
-  {{ if .Params.image }}
-  <div class="post-hero">
-    <img src="{{ .Params.image }}" alt="{{ .Title }}" class="hero-img">
-  </div>
-  {{ end }}
+{{- /* A post that lives in a series section gets "part N" context and a parts list. */ -}}
+{{- $series := "" }}
+{{- $parts := slice }}
+{{- $part := 0 }}
+{{- with .Parent }}
+  {{- if and .IsSection .Params.series }}
+    {{- $series = . }}
+    {{- $parts = .RegularPages.ByWeight }}
+  {{- end }}
+{{- end }}
+{{- range $i, $p := $parts }}{{ if eq $p.Path $.Path }}{{ $part = add $i 1 }}{{ end }}{{ end }}
+{{- $hasToc := and (ne .Params.toc false) (strings.Contains .TableOfContents "<li>") }}
+{{- if $hasToc }}{{ .Store.Set "hasToc" true }}{{ end }}
 
-  <div class="post-container">
-    <div class="post-main">
-      <header class="post-header">
-        <h1>{{ .Title }}</h1>
-        <div class="post-meta">
-          <small>{{ .Date.Format "02 Jan 2006" }} &bull; {{ .ReadingTime }} min read</small>
-        </div>
-      </header>
-      
-      <div class="post-content">
+<article class="post{{ if $hasToc }} has-toc{{ end }}">
+  <header class="post-header">
+    {{- with $series }}
+    <p class="post-series">{{ i18n "series_part" (dict "Part" $part) }} <a href="{{ .RelPermalink }}">{{ .Title }}</a></p>
+    {{- end }}
+    <h1 class="post-title">{{ .Title }}</h1>
+    <p class="post-meta">
+      <span>{{ i18n "published_on" }} <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date | time.Format ":date_long" }}</time></span>
+      <span>{{ i18n "reading_time" .ReadingTime }}</span>
+    </p>
+  </header>
+
+  <div class="post-layout">
+    <div class="post-body">
+      {{- with .Params.image }}
+      <figure class="post-figure">
+        {{ partial "picture.html" (dict "page" $ "src" . "alt" "" "widths" (slice 720 1080 1440) "sizes" "(min-width: 768px) 42rem, 100vw" "eager" true) }}
+      </figure>
+      {{- end }}
+
+      {{- if $hasToc }}
+      <details class="toc-inline">
+        <summary>{{ i18n "toc" }}</summary>
+        {{ .TableOfContents }}
+      </details>
+      {{- end }}
+
+      <div class="prose">
         {{ .Content }}
       </div>
 
-      {{ if or .NextInSection .PrevInSection }}
-      <div class="post-navigation" style="display: flex; justify-content: space-between; margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--text-color, #ccc); font-size: 0.95rem;">
-        <div class="prev-post" style="flex: 1; text-align: left;">
-          {{ with .NextInSection }}
-          <small style="display: block; opacity: 0.7;">&larr; Bài trước</small>
-          <a href="{{ .Permalink }}" title="{{ .Title }}" style="text-decoration: none; font-weight: 600;">{{ .Title }}</a>
-          {{ end }}
-        </div>
-        <div class="next-post" style="flex: 1; text-align: right;">
-          {{ with .PrevInSection }}
-          <small style="display: block; opacity: 0.7;">Bài tiếp &rarr;</small>
-          <a href="{{ .Permalink }}" title="{{ .Title }}" style="text-decoration: none; font-weight: 600;">{{ .Title }}</a>
-          {{ end }}
-        </div>
-      </div>
-      {{ end }}
+      {{- with .GetTerms "tags" }}
+      <p class="post-tags">{{ i18n "topics" }}:
+        {{- range $i, $t := . }}{{ if $i }},{{ end }} <a href="{{ $t.RelPermalink }}">{{ $t.LinkTitle }}</a>{{ end }}
+      </p>
+      {{- end }}
+
+      {{- if gt (len $parts) 1 }}
+      <nav class="series-box" aria-labelledby="series-box-title">
+        <p class="series-box-title" id="series-box-title"><a href="{{ $series.RelPermalink }}">{{ $series.Title }}</a></p>
+        <ol>
+          {{- range $parts }}
+          <li>
+            {{- if eq .Path $.Path }}
+            <span aria-current="page">{{ .LinkTitle }}</span> <span class="series-here">({{ i18n "you_are_here" }})</span>
+            {{- else }}
+            <a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>
+            {{- end }}
+          </li>
+          {{- end }}
+        </ol>
+      </nav>
+      {{- end }}
+
+      {{- /* Sections sort by weight, then date (newest first): NextInSection is the
+             earlier part or older post, PrevInSection the following one. */ -}}
+      {{- if or .NextInSection .PrevInSection }}
+      <nav class="post-pager" aria-label="{{ i18n "prev_post" }} / {{ i18n "next_post" }}">
+        {{- with .NextInSection }}
+        <a class="pager-link pager-prev" href="{{ .RelPermalink }}" rel="prev">
+          <span class="pager-label">{{ i18n "prev_post" }}</span>
+          <span class="pager-title">{{ .LinkTitle }}</span>
+        </a>
+        {{- end }}
+        {{- with .PrevInSection }}
+        <a class="pager-link pager-next" href="{{ .RelPermalink }}" rel="next">
+          <span class="pager-label">{{ i18n "next_post" }}</span>
+          <span class="pager-title">{{ .LinkTitle }}</span>
+        </a>
+        {{- end }}
+      </nav>
+      {{- end }}
     </div>
 
-    {{ if and .Params.toc (ne .Params.toc false) }}
-    <aside class="post-sidebar">
-      <div class="sticky-toc">
-        <h3>Mục lục</h3>
-        {{ .TableOfContents }}
-      </div>
+    {{- if $hasToc }}
+    <aside class="post-toc" aria-labelledby="toc-title">
+      <p class="post-toc-title" id="toc-title">{{ i18n "toc" }}</p>
+      {{ .TableOfContents }}
     </aside>
-    {{ else if not (isset .Params "toc") }}
-    <!-- Defaults to showing TOC if post has one and it is not explicitly disabled -->
-    <aside class="post-sidebar">
-      <div class="sticky-toc">
-        <h3>Table of Contents</h3>
-        {{ .TableOfContents }}
-      </div>
-    </aside>
-    {{ end }}
+    {{- end }}
   </div>
 </article>
 {{ end }}
